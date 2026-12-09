@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#162f30" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Unicorn Dash+" />
+    <meta
+      name="description"
+      content="Ride an ivory unicorn through ten illustrated worlds in The Gilded Atlas."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/favicon-64.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Unicorn Dash+</title>
+    <script type="module" crossorigin src="./assets/index-D7zEwrS8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/phaser-Dz3O88Pw.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D8WOiTb4.css">
+  </head>
+  <body>
+    <div id="app-root">
+      <!-- Phaser Gameplay & Live Menu Canvas Container -->
+      <div id="game-container" aria-label="Unicorn Dash+ game canvas"></div>
+
+      <!-- Portrait Orientation Prompt (Mobile) -->
+      <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-live="polite">
+        <div class="rotate-card">
+          <div class="rotate-icon" aria-hidden="true">📱↻</div>
+          <h2>Rotate to Landscape</h2>
+          <p>Unicorn Dash+ plays best sideways so you can see the dream worlds unfold ahead.</p>
+        </div>
+      </div>
+
+      <!-- Unobtrusive World Transition Banner -->
+      <div id="world-banner" class="world-banner hidden" aria-live="polite">
+        <div class="world-banner-title" id="world-banner-title"></div>
+        <div class="world-banner-sub" id="world-banner-sub"></div>
+      </div>
+
+      <!-- Unobtrusive Unlock / Achievement Toast -->
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <!-- Active Gameplay HUD -->
+      <div id="hud-layer" class="hud-layer hidden">
+        <div class="hud-top">
+          <div class="hud-pill hud-score-pill">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value" id="hud-score">0</span>
+          </div>
+
+          <div class="hud-pill hud-wish-pill" id="hud-wish-pill">
+            <span class="hud-label" id="hud-wish-label">WISH 1 / 3</span>
+            <div class="hud-wish-pips" id="hud-wish-pips"></div>
+          </div>
+
+          <div class="hud-pill hud-best-pill" id="hud-best-pill">
+            <span class="hud-label">BEST</span>
+            <span class="hud-value" id="hud-best">0</span>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btn-hud-dream-exit" class="hud-icon-btn hidden" type="button" title="Finish Dream Run">
+              Finish
+            </button>
+            <button id="btn-hud-pause" class="hud-icon-btn" type="button" aria-label="Pause game">
+              ⏸
+            </button>
+          </div>
+        </div>
+
+        <div class="route-caption"><span class="air-status" id="air-status" title="Air jump recharge">Air jump <b>Ready</b><i></i></span><span id="hud-route">Saffron Gorge</span><span id="hud-meters">0 m</span></div>
+
+        <!-- Mobile-First Multitouch Controls -->
+        <div id="touch-controls" class="touch-controls">
+          <button
+            id="btn-touch-jump"
+            class="touch-btn touch-jump"
+            type="button"
+            aria-label="Jump and Double Jump"
+          >
+            <span class="touch-btn-title">JUMP</span>
+            <span class="touch-btn-sub">Tap ×2</span>
+          </button>
+
+          <button
+            id="btn-touch-dash"
+            class="touch-btn touch-dash"
+            type="button"
+            aria-label="Rainbow Dash"
+          >
+            <span class="touch-btn-title">DASH</span>
+            <span class="touch-btn-sub">Break pottery</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Menu Overlay (over live animated unicorn backdrop) -->
+      <section id="screen-menu" class="screen-overlay screen-menu">
+        <div class="menu-art" aria-hidden="true"></div>
+        <div class="menu-header">
+          <p class="atlas-subtitle"><span aria-hidden="true">✥</span> The Gilded Atlas</p>
+          <h1 class="game-title">Unicorn<br><em>Dash</em><sup>+</sup></h1>
+        </div>
+
+        <div class="menu-body">
+          <div class="mode-cards">
+            <button id="btn-play-classic" class="mode-card mode-classic" type="button">
+              <div class="mode-badge">3 WISHES</div>
+              <div class="mode-name">Classic Mode</div>
+              <div class="mode-desc">Three wishes to set a record.</div>
+              <div class="mode-record" id="menu-classic-best">Best: 0</div>
+            </button>
+
+            <button id="btn-play-dream" class="mode-card mode-dream" type="button">
+              <div class="mode-badge mode-badge-dream">RELAXED</div>
+              <div class="mode-name">Dream Mode</div>
+              <div class="mode-desc">Explore with endless recoveries.</div>
+              <div class="mode-record" id="menu-dream-best">Best: 0</div>
+            </button>
+          </div>
+
+          <button id="btn-toggle-daily" class="daily-route-bar" type="button" aria-pressed="false">
+            <span class="daily-route-left">
+              <span class="daily-star" aria-hidden="true">✦</span>
+              <span class="daily-route-copy">
+                <strong id="daily-route-title">Today’s Dream</strong>
+                <small id="daily-route-sub">Same offline route all day</small>
+              </span>
+            </span>
+            <span class="daily-route-pill" id="daily-route-pill">Off</span>
+          </button>
+
+          <nav class="menu-dock" aria-label="Game menus">
+            <button id="btn-open-wardrobe" class="dock-btn" type="button">
+              <span class="dock-icon">♘</span>
+              <span>Wardrobe</span>
+            </button>
+            <button id="btn-open-atlas" class="dock-btn" type="button">
+              <span class="dock-icon">❖</span>
+              <span>World Atlas</span>
+            </button>
+            <button id="btn-open-garden" class="dock-btn" type="button">
+              <span class="dock-icon">❧</span>
+              <span>Dream Garden</span>
+            </button>
+            <button id="btn-open-settings" class="dock-btn" type="button">
+              <span class="dock-icon">⚙</span>
+              <span>Settings</span>
+            </button>
+            <button id="btn-open-howto" class="dock-btn" type="button">
+              <span class="dock-icon">✦</span>
+              <span>Controls</span>
+            </button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Brief First-Play Instructions -->
+      <section id="screen-instructions" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel modal-panel">
+          <h2 class="panel-title">How to ride</h2>
+          <div class="howto-grid">
+            <div class="howto-card">
+              <div class="howto-key">JUMP</div>
+              <p><strong>Tap lower-left</strong> or press <kbd>Space</kbd> / <kbd>↑</kbd>.</p>
+              <p class="howto-sub">Tap again for an <strong>air jump</strong>. It recharges every 0.60 seconds, even while falling.</p>
+            </div>
+            <div class="howto-card">
+              <div class="howto-key howto-key-dash">DASH</div>
+              <p><strong>Tap lower-right</strong> or press <kbd>Z</kbd> / <kbd>X</kbd>.</p>
+              <p class="howto-sub">Burst forward to <strong>shatter vessels</strong> (refreshes your air-dash!). Press <kbd>R</kbd> to quick-restart or use a Gamepad.</p>
+            </div>
+          </div>
+          <p class="howto-note">Classic Mode gives you <strong>3 Wishes</strong> per game. Prefer a cozy ride? Try <strong>Dream Mode</strong> anytime.</p>
+          <div class="panel-actions">
+            <button id="btn-howto-gotit" class="primary-btn" type="button">Let’s Dash!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wish-Ending Brief Transition -->
+      <section id="screen-wish-end" class="screen-overlay wish-end-overlay hidden">
+        <div class="wish-end-card">
+          <div class="wish-end-kicker" id="wish-end-kicker">WISH 1 COMPLETE</div>
+          <div class="wish-end-score" id="wish-end-score">0</div>
+          <div class="wish-end-meta" id="wish-end-meta">0m · 0 vessels</div>
+          <div class="wish-end-next" id="wish-end-next">Next wish beginning…</div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="screen-paused" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel modal-panel compact-panel">
+          <h2 class="panel-title">Paused</h2>
+          <div class="stack-actions">
+            <button id="btn-pause-resume" class="primary-btn" type="button">Resume</button>
+            <button id="btn-pause-restart" class="secondary-btn" type="button">Restart Run</button>
+            <button id="btn-pause-settings" class="secondary-btn" type="button">Settings</button>
+            <button id="btn-pause-menu" class="ghost-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Results Overlay -->
+      <section id="screen-results" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel results-panel">
+          <div class="results-header">
+            <span class="results-mode-tag" id="results-mode-tag">CLASSIC MODE</span>
+            <h2 class="panel-title" id="results-heading">Three Wishes Complete</h2>
+            <div class="results-total-score" id="results-total-score">0</div>
+            <div class="results-best-line" id="results-best-line">Personal Best: 0</div>
+          </div>
+
+          <div class="results-stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Distance</span>
+              <span class="stat-val" id="res-distance">0m</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Vessels broken</span>
+              <span class="stat-val" id="res-stars">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Worlds Reached</span>
+              <span class="stat-val" id="res-worlds">1</span>
+            </div>
+          </div>
+
+          <div class="results-wishes" id="results-wishes"></div>
+          <div class="results-highlights hidden" id="results-highlights"></div>
+          <div class="results-unlocks hidden" id="results-unlocks"></div>
+
+          <div class="panel-actions">
+            <button id="btn-results-replay" class="primary-btn" type="button">Play Again</button>
+            <button id="btn-results-wardrobe" class="secondary-btn" type="button">Wardrobe</button>
+            <button id="btn-results-menu" class="ghost-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Unicorn Wardrobe Screen -->
+      <section id="screen-wardrobe" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel wide-panel">
+          <div class="panel-top-row">
+            <div>
+              <h2 class="panel-title">Unicorn Wardrobe</h2>
+              <p class="panel-subtitle">All styles are purely cosmetic — unlock naturally as you play.</p>
+            </div>
+            <button id="btn-close-wardrobe" class="close-btn" type="button" aria-label="Close Wardrobe">✕</button>
+          </div>
+
+          <div class="wardrobe-tabs" role="tablist">
+            <button class="tab-btn active" data-wardrobe-tab="skin" type="button">Coats (10)</button>
+            <button class="tab-btn" data-wardrobe-tab="trail" type="button">Trails (8)</button>
+            <button class="tab-btn" data-wardrobe-tab="aura" type="button">Auras (8)</button>
+            <button class="tab-btn" data-wardrobe-tab="cloth" type="button">Saddlecloths (4)</button>
+            <button class="tab-btn" data-wardrobe-tab="jockey" type="button">Jockey silks (6)</button>
+          </div>
+
+          <div class="wardrobe-grid" id="wardrobe-grid"></div>
+        </div>
+      </section>
+
+      <!-- Dream Garden Sanctuary Screen -->
+      <section id="screen-garden" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel garden-panel">
+          <div class="panel-top-row">
+            <div>
+              <h2 class="panel-title">Dream Garden</h2>
+              <p class="panel-subtitle">Your sanctuary blooms automatically with every journey — never fades, never needs upkeep.</p>
+            </div>
+            <button id="btn-close-garden" class="close-btn" type="button" aria-label="Close Dream Garden">✕</button>
+          </div>
+
+          <div class="garden-stage-wrap">
+            <canvas id="garden-canvas" width="900" height="360"></canvas>
+          </div>
+          <p class="garden-tap-hint">Tap the unicorn, companions, or water to play · Select any travel stamp to open its plate</p>
+
+          <div class="garden-controls-row">
+            <div class="garden-picker">
+              <span class="picker-label">Sky:</span>
+              <button class="chip-btn" data-garden-sky="daydream" type="button">Daydream</button>
+              <button class="chip-btn" data-garden-sky="twilight" type="button">Twilight</button>
+              <button class="chip-btn" data-garden-sky="aurora" type="button">Aurora</button>
+            </div>
+            <div class="garden-picker">
+              <span class="picker-label">Bridge:</span>
+              <button class="chip-btn" data-garden-bridge="rainbow" type="button">Rainbow</button>
+              <button class="chip-btn" data-garden-bridge="crystal" type="button">Crystal</button>
+              <button class="chip-btn" data-garden-bridge="starlight" type="button">Starlight</button>
+            </div>
+          </div>
+
+          <h3 class="mini-heading" id="atlas-heading">Travel stamps</h3>
+          <div class="travel-book" id="travel-book"></div>
+          <div class="garden-milestones" id="garden-milestones"></div>
+        </div>
+      </section>
+
+      <!-- Illustrated World Atlas Folio Screen -->
+      <section id="screen-atlas" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel atlas-panel">
+          <div class="panel-top-row">
+            <div>
+              <h2 class="panel-title">The World Atlas</h2>
+              <p class="panel-subtitle" id="atlas-folio-sub">Ten charted regions of the dream road</p>
+            </div>
+            <button id="btn-close-atlas" class="close-btn" type="button" aria-label="Close World Atlas">✕</button>
+          </div>
+
+          <div class="atlas-plate-card" id="atlas-plate-card">
+            <div class="atlas-plate-frame">
+              <img id="atlas-plate-img" src="" alt="" />
+              <span class="atlas-plate-num" id="atlas-plate-num">PLATE I</span>
+            </div>
+            <div class="atlas-plate-info">
+              <div class="atlas-plate-kicker" id="atlas-plate-kicker">STAMPED ✓ · 0 M</div>
+              <h3 class="atlas-plate-title" id="atlas-plate-title">Saffron Gorge</h3>
+              <p class="atlas-plate-sub" id="atlas-plate-sub">The old aqueduct road</p>
+              <p class="atlas-plate-lore" id="atlas-plate-lore"></p>
+              <div class="atlas-plate-actions">
+                <button id="btn-atlas-music" class="secondary-btn atlas-music-btn" type="button">♫ Preview Theme</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="travel-book atlas-stamp-grid" id="atlas-stamp-grid"></div>
+        </div>
+      </section>
+
+      <!-- Settings & Accessibility Screen -->
+      <section id="screen-settings" class="screen-overlay modal-backdrop hidden">
+        <div class="glass-panel settings-panel">
+          <div class="panel-top-row">
+            <h2 class="panel-title">Settings &amp; Accessibility</h2>
+            <button id="btn-close-settings" class="close-btn" type="button" aria-label="Close Settings">✕</button>
+          </div>
+
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Music Volume</span>
+              <input id="set-music-vol" type="range" min="0" max="1" step="0.05" />
+            </label>
+            <label class="setting-row">
+              <span>Sound Effects Volume</span>
+              <input id="set-sfx-vol" type="range" min="0" max="1" step="0.05" />
+            </label>
+            <label class="setting-row">
+              <span>Mute All Audio</span>
+              <input id="set-muted" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Reduced Motion</span>
+              <input id="set-reduced-motion" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Reduced Screen Shake</span>
+              <input id="set-reduced-shake" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Reduced Particle Intensity</span>
+              <input id="set-reduced-particles" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Show Personal Best in HUD</span>
+              <input id="set-show-best" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Haptic Feedback (Vibration)</span>
+              <input id="set-haptics" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Swap Jump &amp; Dash (Left-Handed)</span>
+              <input id="set-swap-touch" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>On-Screen Touch Controls</span>
+              <select id="set-touch-controls">
+                <option value="auto">Auto (Touch Devices)</option>
+                <option value="always">Always Show</option>
+                <option value="hidden">Hidden (Keyboard Only)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="achievements-strip">
+            <h3 class="mini-heading">Achievements</h3>
+            <div class="achievements-list" id="settings-achievements"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </body>
+</html>

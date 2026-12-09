@@ -1,0 +1,26 @@
+{
+  "name": "Unicorn Dash+",
+  "short_name": "Unicorn Dash+",
+  "description": "A dreamy, high-speed 2D fantasy endless runner with evolving worlds, luminous rainbow dashes, and a growing Dream Garden.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#163234",
+  "theme_color": "#163234",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

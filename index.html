@@ -18,9 +18,9 @@
     <link rel="icon" type="image/png" href="./icons/favicon-64.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <title>Unicorn Dash+</title>
-    <script type="module" crossorigin src="./assets/index-BBiAEy0-.js"></script>
+    <script type="module" crossorigin src="./assets/index-DGOENKgC.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/phaser-Dz3O88Pw.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CvLnecaJ.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-B7wsRNhQ.css">
   </head>
   <body>
     <div id="app-root">
@@ -94,7 +94,7 @@
             aria-label="Rainbow Dash"
           >
             <span class="touch-btn-title">DASH</span>
-            <span class="touch-btn-sub">Break pottery</span>
+            <span class="touch-btn-sub">Open pots</span>
           </button>
         </div>
       </div>
@@ -167,13 +167,13 @@
           <div class="howto-grid">
             <div class="howto-card">
               <div class="howto-key">JUMP</div>
-              <p><strong>Tap left side</strong> or press <kbd>Space</kbd> / <kbd>↑</kbd>.</p>
-              <p class="howto-sub">Tap again for an <strong>air jump</strong>. It recharges every 0.60 seconds, even while falling.</p>
+              <p><strong>Tap lower-left</strong> or press <kbd>Space</kbd> / <kbd>↑</kbd>.</p>
+              <p class="howto-sub">Tap again for an <strong>air jump</strong>. When the horn lights up, it’s ready again (0.60 seconds). Follow three moths to find a keepsake.</p>
             </div>
             <div class="howto-card">
-              <div class="howto-key howto-key-dash">DASH</div>
-              <p><strong>Tap right side</strong> or press <kbd>Z</kbd> / <kbd>X</kbd>.</p>
-              <p class="howto-sub">Burst forward to <strong>shatter vessels</strong> (refreshes your air-dash!). Press <kbd>R</kbd> to quick-restart or use a Gamepad.</p>
+              <div class="dash-legend"><div class="howto-key howto-key-dash">DASH</div><img src="./art/clover-pot.webp" alt="Clover pot"><img src="./art/crown-pot.webp" alt="Crowned bonus pot"></div>
+              <p><strong>Tap lower-right</strong> or press <kbd>Z</kbd> / <kbd>X</kbd>.</p>
+              <p class="howto-sub">Dash through <strong>pots of gold</strong> (refreshes your air-dash!). Crowned pots carry triple the base reward. Press <kbd>R</kbd> to quick-restart or use a Gamepad.</p>
             </div>
           </div>
           <p class="howto-note">Classic Mode gives you <strong>3 Wishes</strong> per game. Prefer a cozy ride? Try <strong>Dream Mode</strong> anytime.</p>
@@ -188,7 +188,7 @@
         <div class="wish-end-card">
           <div class="wish-end-kicker" id="wish-end-kicker">WISH 1 COMPLETE</div>
           <div class="wish-end-score" id="wish-end-score">0</div>
-          <div class="wish-end-meta" id="wish-end-meta">0m · 0 vessels</div>
+          <div class="wish-end-meta" id="wish-end-meta">0m · 0 pots</div>
           <div class="wish-end-next" id="wish-end-next">Next wish beginning…</div>
         </div>
       </section>
@@ -222,7 +222,7 @@
               <span class="stat-val" id="res-distance">0m</span>
             </div>
             <div class="stat-box">
-              <span class="stat-label">Vessels broken</span>
+              <span class="stat-label">Pots opened</span>
               <span class="stat-val" id="res-stars">0</span>
             </div>
             <div class="stat-box">
@@ -232,6 +232,7 @@
           </div>
 
           <div class="results-wishes" id="results-wishes"></div>
+          <div id="run-postcard"></div><button class="chip-btn" id="keep-card">Keep postcard</button>
           <div class="results-highlights hidden" id="results-highlights"></div>
           <div class="results-unlocks hidden" id="results-unlocks"></div>
 
@@ -243,23 +244,33 @@
         </div>
       </section>
 
-      <!-- Unicorn Wardrobe Screen -->
+      <!-- The Riding Wardrobe Screen -->
       <section id="screen-wardrobe" class="screen-overlay modal-backdrop hidden">
         <div class="glass-panel wide-panel">
           <div class="panel-top-row">
             <div>
-              <h2 class="panel-title">Unicorn Wardrobe</h2>
-              <p class="panel-subtitle">All styles are purely cosmetic — unlock naturally as you play.</p>
+              <h2 class="panel-title">The Riding Wardrobe</h2>
+              <p class="panel-subtitle">Dress your unicorn and rider. Your choices follow them into the garden.</p>
             </div>
             <button id="btn-close-wardrobe" class="close-btn" type="button" aria-label="Close Wardrobe">✕</button>
           </div>
 
+          <div class="fitting"><canvas id="mirror" width="620" height="190" aria-label="Animated outfit preview"></canvas>
+            <div class="studio-tools"><select id="mirror-pose" aria-label="Preview movement"><option>Gallop</option><option>Leap</option><option>Dash</option></select>
+            <select id="mirror-sky" aria-label="Preview landscape"></select>
+            <input id="look-name" aria-label="Outfit name" placeholder="Name this look" maxlength="32"><button class="chip-btn" id="save-look">Save look</button></div>
+            <div id="named-looks" class="studio-tools"></div><span id="look-status" role="status"></span></div>
+          <div class="outfit-bookmark">
+            <button class="chip-btn" id="save-outfit" type="button">Bookmark this outfit</button>
+            <button class="chip-btn" id="wear-outfit" type="button">Wear bookmark</button>
+            <span id="outfit-note" role="status"></span>
+          </div>
           <div class="wardrobe-tabs" role="tablist">
-            <button class="tab-btn active" data-wardrobe-tab="skin" type="button">Coats (10)</button>
-            <button class="tab-btn" data-wardrobe-tab="trail" type="button">Trails (8)</button>
-            <button class="tab-btn" data-wardrobe-tab="aura" type="button">Auras (8)</button>
-            <button class="tab-btn" data-wardrobe-tab="cloth" type="button">Saddlecloths (4)</button>
-            <button class="tab-btn" data-wardrobe-tab="jockey" type="button">Jockey silks (6)</button>
+            <button class="tab-btn active" data-wardrobe-tab="skin" type="button">Coats (16)</button>
+            <button class="tab-btn" data-wardrobe-tab="trail" type="button">Trails (16)</button>
+            <button class="tab-btn" data-wardrobe-tab="aura" type="button">Auras (16)</button>
+            <button class="tab-btn" data-wardrobe-tab="cloth" type="button">Saddlecloths (16)</button>
+            <button class="tab-btn" data-wardrobe-tab="jockey" type="button">Jockey silks (16)</button>
           </div>
 
           <div class="wardrobe-grid" id="wardrobe-grid"></div>
@@ -280,8 +291,9 @@
           <div class="garden-stage-wrap">
             <canvas id="garden-canvas" width="900" height="360"></canvas>
           </div>
-          <p class="garden-tap-hint">Tap the unicorn, companions, or water to play · Select any travel stamp to open its plate</p>
+          <p class="garden-tap-hint">Tap the rider for an apple, the sky to call moths, or the pond for ripples. Each travel stamp lights another lantern.</p>
 
+          <div id="shelf-title"></div><div id="relic-shelf" class="studio-tools"></div><details class="album"><summary>Postcard album</summary><div id="travel-album"></div></details>
           <div class="garden-controls-row">
             <div class="garden-picker">
               <span class="picker-label">Sky:</span>
@@ -325,6 +337,7 @@
               <p class="atlas-plate-sub" id="atlas-plate-sub">The old aqueduct road</p>
               <p class="atlas-plate-lore" id="atlas-plate-lore"></p>
               <div class="atlas-plate-actions">
+                <button id="visit-world" class="primary-btn">Visit in Dream Mode</button>
                 <button id="btn-atlas-music" class="secondary-btn atlas-music-btn" type="button">♫ Preview Theme</button>
               </div>
             </div>

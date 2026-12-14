@@ -18,9 +18,9 @@
     <link rel="icon" type="image/png" href="./icons/favicon-64.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <title>Unicorn Dash+</title>
-    <script type="module" crossorigin src="./assets/index-DGOENKgC.js"></script>
+    <script type="module" crossorigin src="./assets/index-B8n6WLhO.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/phaser-Dz3O88Pw.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-B7wsRNhQ.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-RrdBbEWz.css">
   </head>
   <body>
     <div id="app-root">
@@ -136,6 +136,8 @@
           </button>
 
           <nav class="menu-dock" aria-label="Game menus">
+            <button id="open-pages" class="dock-btn"><span class="dock-icon">❦</span><span>Lost Pages</span></button>
+            <button id="btn-relay" class="dock-btn" type="button"><span class="dock-icon">⚑</span><span>Relay</span></button>
             <button id="btn-open-wardrobe" class="dock-btn" type="button">
               <span class="dock-icon">♘</span>
               <span>Wardrobe</span>
@@ -160,6 +162,19 @@
         </div>
       </section>
 
+      <dialog class="glass-panel relay-sheet" id="storybook">
+        <div class="panel-top-row"><h2 class="panel-title">The Lost Pages</h2><button class="close-btn" id="close-pages" aria-label="Close book">×</button></div>
+        <select id="chapter" aria-label="Chapter"></select>
+        <div id="chapter-art"><img id="chapter-friend" alt=""></div>
+        <p id="story-line"></p><p id="story-goal"></p>
+        <button id="ride-page" class="primary-btn">Ride</button>
+      </dialog>
+      <dialog id="relay-setup" class="glass-panel relay-sheet"><h2 class="panel-title">The three-wish relay</h2>
+        <p>Share one device. Each rider takes a wish. The shorter first ride earns the third wish. On a tie, the first rider goes again.</p>
+        <div id="relay-riders"></div>
+        <p>Jump with Space or ↑, dash with Z or X. On touchscreens use the two riding buttons.</p>
+        <div class="studio-tools"><button id="relay-go" class="primary-btn">Start relay</button><button class="secondary-btn" id="relay-cancel">Back</button></div>
+      </dialog>
       <!-- Brief First-Play Instructions -->
       <section id="screen-instructions" class="screen-overlay modal-backdrop hidden">
         <div class="glass-panel modal-panel">
@@ -189,6 +204,7 @@
           <div class="wish-end-kicker" id="wish-end-kicker">WISH 1 COMPLETE</div>
           <div class="wish-end-score" id="wish-end-score">0</div>
           <div class="wish-end-meta" id="wish-end-meta">0m · 0 pots</div>
+          <button class="primary-btn" id="take-baton" hidden>Ready to ride</button>
           <div class="wish-end-next" id="wish-end-next">Next wish beginning…</div>
         </div>
       </section>
@@ -237,6 +253,7 @@
           <div class="results-unlocks hidden" id="results-unlocks"></div>
 
           <div class="panel-actions">
+            <button id="next-page" class="primary-btn" hidden>Next chapter</button>
             <button id="btn-results-replay" class="primary-btn" type="button">Play Again</button>
             <button id="btn-results-wardrobe" class="secondary-btn" type="button">Wardrobe</button>
             <button id="btn-results-menu" class="ghost-btn" type="button">Main Menu</button>
@@ -256,6 +273,8 @@
           </div>
 
           <div class="fitting"><canvas id="mirror" width="620" height="190" aria-label="Animated outfit preview"></canvas>
+            <div class="studio-tools" id="traits"></div>
+            <div class="studio-tools"><label>Unicorn name <input id="unicorn-name" placeholder="Your unicorn" maxlength="32"></label><button class="chip-btn" id="name-unicorn">Save name</button></div>
             <div class="studio-tools"><select id="mirror-pose" aria-label="Preview movement"><option>Gallop</option><option>Leap</option><option>Dash</option></select>
             <select id="mirror-sky" aria-label="Preview landscape"></select>
             <input id="look-name" aria-label="Outfit name" placeholder="Name this look" maxlength="32"><button class="chip-btn" id="save-look">Save look</button></div>
@@ -282,17 +301,22 @@
         <div class="glass-panel garden-panel">
           <div class="panel-top-row">
             <div>
-              <h2 class="panel-title">Dream Garden</h2>
+              <h2 class="panel-title" id="garden-title">Dream Garden</h2>
               <p class="panel-subtitle">Your sanctuary blooms automatically with every journey — never fades, never needs upkeep.</p>
             </div>
             <button id="btn-close-garden" class="close-btn" type="button" aria-label="Close Dream Garden">✕</button>
           </div>
 
+          <div class="studio-tools pasture"><select aria-label="Unicorn personality" id="temper"><option>Playful</option><option>Gentle</option><option>Sleepy</option><option>Curious</option></select>
+          <button class="chip-btn" id="graze">Graze</button><button class="chip-btn" id="nap">Nap</button><button class="chip-btn" id="prance">Prance</button><button class="chip-btn" id="saddle">Saddle up</button>
+          <button class="chip-btn" id="snack">Offer a treat</button><span id="reaction" role="status"></span></div>
           <div class="garden-stage-wrap">
             <canvas id="garden-canvas" width="900" height="360"></canvas>
           </div>
           <p class="garden-tap-hint">Tap the rider for an apple, the sky to call moths, or the pond for ripples. Each travel stamp lights another lantern.</p>
+          <details id="field-guide" class="album"></details>
 
+          <details class="album"><summary id="friend-count">Travelling friends</summary><div class="studio-tools" id="friends"></div></details>
           <div id="shelf-title"></div><div id="relic-shelf" class="studio-tools"></div><details class="album"><summary>Postcard album</summary><div id="travel-album"></div></details>
           <div class="garden-controls-row">
             <div class="garden-picker">
@@ -355,6 +379,10 @@
             <button id="btn-close-settings" class="close-btn" type="button" aria-label="Close Settings">✕</button>
           </div>
 
+          <details class="album"><summary>Atlas backup</summary><p>Take your progress, outfits and postcards to another device.</p><div class="studio-tools">
+          <button class="chip-btn" id="pack-atlas">Pack my atlas</button>
+          <label>Open a backup <input type="file" accept=".json,application/json" id="atlas-file"></label>
+          <button class="chip-btn" id="restore-atlas" hidden>Replace this device’s atlas</button></div><p id="backup-info" role="status"></p></details>
           <div class="settings-list">
             <label class="setting-row">
               <span>Music Volume</span>
@@ -410,5 +438,6 @@
       </section>
     </div>
 
+    <aside hidden id="save-warning" role="alert">Progress is only in this tab. <button type="button">Download backup</button></aside>
   </body>
 </html>
